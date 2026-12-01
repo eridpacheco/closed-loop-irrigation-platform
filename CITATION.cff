@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article in preferred-citation."
+type: software
+title: "Closed-loop irrigation platform"
+version: "1.0.0"
+license: MIT
+authors:
+  - family-names: "Pacheco"
+    given-names: "Erid"
+    affiliation: "Universidad Loyola Andalucía"
+preferred-citation:
+  type: article
+  title: "A Modular Closed-Loop Platform for Testing Soil-Water Models and Irrigation Controllers on a Reference Plant Based on the Richards Equation"
+  authors:
+    - family-names: "Pacheco"
+      given-names: "Erid"
+    - family-names: "Orihuela"
+      given-names: "Luis"
+    - family-names: "Millán"
+      given-names: "Pablo"
+    - family-names: "Salvador"
+      given-names: "José R."
+  journal: "IEEE Access"
+  status: in-preparation

@@ -1,0 +1,52 @@
+# --- Archivos de Matlab y datos temporales ---
+*.asv
+*.autosave
+*.slxc
+configuraciones.mat
+simulation_workspace.mat
+results_complete.mat
+results_summary.mat
+
+# --- Carpetas de Resultados (No subir a la nube) ---
+results/
+daily_outputs/
+hydrus_work/
+plots/
+hydrus-irrigation-simulator-feature-11_03_2026_paqui/
+
+# --- Archivos de salida de HYDRUS ---
+*.out
+# LEVEL_01.DIR
+
+# --- Archivos de sistema ---
+Thumbs.db
+Desktop.ini
+
+guia_git.txt
+Notas_reuniones.txt
+promps.md
+HYDRUS1D-4.17.pdf
+Matlab_RunningHydrus.pdf
+FAO - Evapotranspiracion del cultivo.pdf
+Raes 2009.pdf
+CLAUDE.md
+.claude/
+pendientes.txt
+.claudeignore
+AGENTS.md
+
+# --- Documentacion de diseno interna (no publicar) ---
+docs/design/
+# PDF de trabajo del articulo (no forma parte del simulador)
+paper_summary.pdf
+
+# Cache de Python (scripts de +utils)
+__pycache__/
+*.pyc
+
+# Cache GRIB de las previsiones TIGGE. Los CSV anuales que lee el simulador
+# si se versionan; los GRIB se vuelven a descargar con los scripts de +utils.
+# Los GRIB de 2022 que ya estaban versionados siguen en el repositorio.
+data/clima/*/tigge_grib/*.grib
+# Estado de reanudacion de la descarga TIGGE: lo reescribe el script en cada lote.
+data/clima/*/tigge_grib/progress.json
