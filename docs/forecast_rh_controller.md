@@ -1,10 +1,10 @@
 # `forecast_rh`: threshold controller with a forecast set-point and a model-based rainfall credit
 
-Methods note of the forecast-driven controller plug-in, `+control/controller_forecast_rh.m`. It
+Methods note of the forecast-driven controller, `+control/controller_forecast_rh.m`. It
 describes what the code does. If the two ever disagree, the code is right and this note is
 wrong.
 
-It is a **reference plug-in**, deliberately simple. Its purpose is to show a controller that
+It is a **reference controller**, deliberately simple. Its purpose is to show a controller that
 uses the platform's own plant model as its internal model, with a forecast as disturbance
 input. It is not a contribution in control design.
 
@@ -255,7 +255,7 @@ weather that never occurs; feeding that into a threshold rule is incoherent. The
 member is a physically consistent trajectory.
 
 A deterministic controller **wastes** an ensemble: its value lies not in giving a better
-point forecast but in the distribution. Exploiting it is outside the scope of this plug-in.
+point forecast but in the distribution. Exploiting it is outside the scope of this controller.
 
 ### 9.3 Lead times, daily blocks and time frame
 

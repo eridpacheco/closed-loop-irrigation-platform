@@ -1,4 +1,4 @@
-# Physical and Mathematical Basis of the HYDRUS-FAO56 Simulator
+# Physical and Mathematical Basis of the Closed-Loop Irrigation Platform
 
 This document sets out the equations and modelling decisions that underpin the simulator. The operating manual is in [user_guide.md](user_guide.md); what is documented here is the physical meaning of the calculations.
 

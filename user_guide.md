@@ -1,4 +1,4 @@
-# User Guide: HYDRUS-FAO56 Irrigation Simulator
+# User Guide: Closed-Loop Irrigation Platform
 
 This guide describes how to run, configure, check and extend the simulator. It is written for researchers who want to reproduce experiments, change agronomic or hydraulic parameters, and use the outputs for scientific analysis.
 
@@ -164,7 +164,7 @@ The reconstruction takes two steps, at the close of the day:
 1. `theta_bar = a*theta_s + b` — the representativeness transfer function, from point reading to root-zone mean.
 2. `R = 1000 * Zr * (theta_bar - theta_wp)` — the FAO-56 reserve reformulation, with the `Zr` of the day.
 
-`theta_s` is the **last hourly** reading of the dedicated sensor `S_{est}` (15 cm depth, the middle of the developed root zone; 7 cm window: the field probe of the research group, a cylinder 7 cm in diameter installed horizontally), defined in `+cfg/config_sensores.m`. The end of the day is used so that the reading aligns with the end-of-day profile it is compared against. The result is **not clipped**: it is a reconstructed state, not a physical water content.
+`theta_s` is the **last hourly** reading of the dedicated sensor `S_{est}` (15 cm depth, the middle of the developed root zone; 7 cm window: that of a field probe, a cylinder 7 cm in diameter installed horizontally), defined in `+cfg/config_sensores.m`. The end of the day is used so that the reading aligns with the end-of-day profile it is compared against. The result is **not clipped**: it is a reconstructed state, not a physical water content.
 
 The coefficients live in `Cs.estimator.a` and `Cs.estimator.b`, which `cfg.config` obtains by calling `cfg.pick_estimator_coeffs(cultivo, sowing_month)`. If `+cfg/sensor_estimator_coeffs.m` does not exist the identity is used (`a=1`, `b=0`) --- equivalent to assuming the sensor represents the root-zone mean exactly --- and a warning is issued.
 
@@ -182,7 +182,7 @@ A reading that fails is **rejected**: left as `NaN`, so that day propagates in o
 
 `dias_pegada` and `salto_max_h` are **declared, not calibrated against a real probe**, and how close a healthy season comes to them depends on the probe's depth and window: check `sensor_rechazo` before trusting a new installation. Three further limits, declared: the stuck-probe check keeps only accepted readings, so after a rejection the days it compares are not consecutive; the jump check compares across gaps in the hourly series; and it does not look at the overnight step between the close of one day and the opening of the next. And since `Nod_Inf.out` prints water content with four decimals, a nearly static profile could repeat the same reading for three days while healthy.
 
-#### Three reconstruction plug-ins
+#### Two reconstruction maps
 
 `Cs.estimator.model` selects the mapping; the dispatcher is in `+sim/run_reserve_model.m`, and adding a new one means writing its function in `+fao/` and one `case`.
 
@@ -205,7 +205,7 @@ The coefficients are fitted on **one pair per day**, at the end of the day, with
 
 The dispatcher hands the observer a structure `lect`, in every feedback mode, whenever the day's reading was accepted: `lect.theta`, the end-of-day reading; `lect.theta_h`, the 24 readings of the day of the same probe, element `j` at the end of hour `j` (`NaN(24,1)` when the day has no complete series); `lect.Zr_m`, the end-of-day rooting depth; and `lect.Zr_m_h`, the rooting depth of each hour. The two maps shipped read `lect.theta` and `lect.Zr_m` only, so receiving the day's readings changes none of their results. A rejected reading is not passed to the observer at all.
 
-The observer is also called at the end of each hour `j`, with what existed then: `lect.theta` and `lect.Zr_m` of hour `j`, and in `lect.theta_h` the readings up to hour `j`, later ones `NaN`. The result is archived in every mode as `results.horario.R_obs` (Section 4.5). It never uses a later reading, and the call of hour 24 receives exactly what the end-of-day call receives, so its value at hour 24 is the end-of-day reconstruction for any observer whose output depends only on its inputs (an observer with internal state is called 25 times a day and loses that equality). For the two maps shipped it is the map applied hour by hour. An observer plugged into the slot must return one value per call. The coefficients were fitted on end-of-day pairs, so between the closes they work outside the pairs they were fitted on; `evaluate_sensor_estimator.m` reports their error on the hourly pairs.
+The observer is also called at the end of each hour `j`, with what existed then: `lect.theta` and `lect.Zr_m` of hour `j`, and in `lect.theta_h` the readings up to hour `j`, later ones `NaN`. The result is archived in every mode as `results.horario.R_obs` (Section 4.5). It never uses a later reading, and the call of hour 24 receives exactly what the end-of-day call receives, so its value at hour 24 is the end-of-day reconstruction for any observer whose output depends only on its inputs (an observer with internal state is called 25 times a day and loses that equality). For the two maps shipped it is the map applied hour by hour. A new observer must return one value per call. The coefficients were fitted on end-of-day pairs, so between the closes they work outside the pairs they were fitted on; `evaluate_sensor_estimator.m` reports their error on the hourly pairs.
 
 #### One library, one set per regime
 
@@ -247,7 +247,7 @@ Applies the stored coefficients to an **evaluation** season and archives the res
 
 The case (location, crop, sowing, controller) is edited in the block at the top of each script.
 
-#### Choosing sensor depth and plug-in
+#### Choosing sensor depth and map
 
 ```matlab
 run('sweep_sensor_depth.m')     % one run per season, N depths at once
@@ -256,7 +256,7 @@ run('analyze_sensor_depth.m')   % fits and compares variants offline, in seconds
 
 Virtual sensors **cost no simulation** (they are integrated from the same `theta(z)` profile HYDRUS already computes), so instrumenting eight depths costs the same as one. The sweep therefore separates collection, which is expensive, from analysis, which allows new mappings to be tried without repeating any simulation.
 
-`sweep_sensor_depth.m` accepts **three seasons with separate roles** --- calibration (fits), validation (decides depth and plug-in) and test (looked at only at the end) --- and can be parameterised without editing the file by defining `sweep_case` in the workspace, which makes it easy to sweep several sites. Choosing and reporting on the same season biases the result optimistically; `analyze_sensor_depth.m` keeps the separation and always contrasts against not calibrating, warning when calibration does not beat it.
+`sweep_sensor_depth.m` accepts **three seasons with separate roles** --- calibration (fits), validation (decides depth and map) and test (looked at only at the end) --- and can be parameterised without editing the file by defining `sweep_case` in the workspace, which makes it easy to sweep several sites. Choosing and reporting on the same season biases the result optimistically; `analyze_sensor_depth.m` keeps the separation and always contrasts against not calibrating, warning when calibration does not beat it.
 
 Recalibration is required whenever crop, soil, sensor depth or integration window changes: the relation between a point reading and the root-zone mean depends on all of them. `cfg.config` **warns** when the loaded coefficients do not match the crop or the sensor geometry of the current case.
 
@@ -431,7 +431,7 @@ Cs.controlador.sensor_id = "";     % the probe, for "theta" or "h"
 | `sensor_estimator` | soft-sensor reconstruction `R_est` | the probe's reading itself |
 | `hydrus_state` | reference-plant reserve `R_HYDRUS` | the reference-plant profile at the probe depth |
 
-The controller receives the value in the second argument of the slot, and `ctx.variable` says which variable it is, its units and its source. For `"theta"` and `"h"` the value is the close of the previous day, so on day 1, before any day has closed, it is `NaN` and the controller must decide what to do without it. The plausibility control of Section 3.3 applies to the soft sensor's probe only; a probe read as the controlled variable reaches the controller unfiltered. `pulse` and `forecast_rh` are written on the reserve and refuse any other variable. Whatever the variable, `feedback_mode` keeps correcting the plant model as described in Section 3.3. Every day, the value the controller received is archived in `results.control.y`, and the declaration in `results.control.variable`.
+The controller receives the value in the second argument of its call, and `ctx.variable` says which variable it is, its units and its source. For `"theta"` and `"h"` the value is the close of the previous day, so on day 1, before any day has closed, it is `NaN` and the controller must decide what to do without it. The plausibility control of Section 3.3 applies to the soft sensor's probe only; a probe read as the controlled variable reaches the controller unfiltered. `pulse` and `forecast_rh` are written on the reserve and refuse any other variable. Whatever the variable, `feedback_mode` keeps correcting the plant model as described in Section 3.3. Every day, the value the controller received is archived in `results.control.y`, and the declaration in `results.control.variable`.
 
 #### The day's hourly series
 
@@ -470,11 +470,11 @@ irrigation under a lettuce canopy.
 Where these values come from. None is taken from a published source; they are
 choices of the scenario, stated as such:
 
-- `caudal_gotero_lts` = 2.0 L/h is the nominal flow of the drip tapes used in
-  the field sites of the research group.
+- `caudal_gotero_lts` = 2.0 L/h is the nominal flow of a drip tape used in the
+  field, as given by the authors.
 - `area_planta_m2` = 0.5 m² is the area each emitter serves, with one emitter
-  per plant: emitters every 0.5 m along the line, as on the tapes of those
-  sites, and 1.0 m between lines, which is assumed. Only the ratio matters to
+  per plant: emitters every 0.5 m along the line, as on that tape,
+  and 1.0 m between lines, which is assumed. Only the ratio matters to
   the solver: HYDRUS is one-dimensional, so the system applies
   `caudal_gotero_lts / area_planta_m2` = 4 mm/h over the whole surface.
 - `hora_inicio` = 8 is an operational choice, as farms run irrigation timers at
@@ -604,7 +604,7 @@ results/<run_id>/
 | `results_complete.mat` | Full load for analysis in MATLAB. Holds `results`, `Cs`, `Ch`, `Cf`, weather and curves. |
 | `simulation_workspace.mat` | Reduced workspace with the final `state` and `crop_curves`. |
 | `results_summary.mat` | Compact summary for quick queries; includes `summary.metrics`. |
-| `metrics.txt` | The same metrics in readable form: plant-model fidelity, probe plausibility control (when a probe was evaluated), HYDRUS water-balance closure, plant-model balance residual, water, crop, the control section (the quantities `measure_control_effect.m` tabulates per arm, each line labelled with its field name in brackets) and the transpiration deficit split into the wet and dry sides of Feddes. |
+| `metrics.txt` | The same metrics in readable form: model prediction, probe plausibility control (when a probe was evaluated), HYDRUS water-balance closure, plant-model balance residual, water, crop, the control section (the quantities `measure_control_effect.m` tabulates per arm, each line labelled with its field name in brackets) and the transpiration deficit split into the wet and dry sides of Feddes. |
 | `daily_outputs/day_XXX/` | HYDRUS outputs archived per day. |
 | `plots/` | Figures generated by `+plots/generate_all.m`. |
 | `config_used/config.mat` | The `Cs`, `Ch`, `Cf` actually used, so the run can be repeated from the archive alone. |
@@ -646,7 +646,7 @@ One function summarises a season. `sim.control_metrics` computes, from the archi
 nothing else, the quantities that judge a controller. `sim.compute_metrics` writes them into every
 run's `metrics.txt` (section `Control`, each line labelled with its field name in brackets, and the
 section that follows it with the Feddes split) and into `summary.metrics.control` of
-`results_summary.mat`, next to the fidelity, balance, water and crop families.
+`results_summary.mat`, next to the model-prediction, balance, water and crop families.
 `measure_control_effect.m` archives the same struct per arm (`control_effect.mat`) and
 `utils.report_control_effect` tabulates it across arms (`control_effect.txt`): a row of that table
 and the `metrics.txt` of the same run come from the same code, and `utils.tabulate_runs` puts the
@@ -683,7 +683,7 @@ run still closes.
 | Error of the controlled variable | `RMSE_ctrl`, `bias_ctrl` | the reserve with which the controller decides on day k (`results.control.y`) against the reference reserve at the close of day k-1, over days 2 to n; NaN when the controlled variable is theta or h at a probe. Each feedback mode is measured along its own trajectory, so these errors do not rank reconstructions (Section 3.3); `metrics.txt` carries that warning next to the value |
 | Probe readings rejected | `n_rechazos` | days whose probe reading failed the plausibility control (`FAO56.sensor_rechazo > 0`) |
 | Soft-sensor reconstruction error | `RMSE_rec`, `bias_rec` | end-of-day reconstruction (`FAO56.R_sensor_est`) against the reference reserve, over the days with a reading. Passive: computed the same way in every feedback mode, fed back only under `sensor_estimator` |
-| Plant-model fidelity | `metrics.txt`, `fidelity.*` | with the residual e = R_pred - R_HYDRUS at the close of each day (`FAO56.R_daily - hydrus.coupling.R_mm`): RMSE = sqrt(mean(e^2)), MAE = mean(abs(e)), bias = mean(e), largest abs(e), and NSE = 1 - sum(e^2) / sum((R_HYDRUS - mean(R_HYDRUS))^2). It measures the plant model only when it runs free (`open_loop`); with feedback its state is overwritten every day and the figure measures a one-day prediction. `materials/fig_fidelity.m` computes the same statistics at the hourly print times |
+| Model prediction | `metrics.txt`, `fidelity.*` | with the residual e = R_pred - R_HYDRUS at the close of each day (`FAO56.R_daily - hydrus.coupling.R_mm`): RMSE = sqrt(mean(e^2)), MAE = mean(abs(e)), bias = mean(e), largest abs(e), and NSE = 1 - sum(e^2) / sum((R_HYDRUS - mean(R_HYDRUS))^2). It measures the plant model only when it runs free (`open_loop`); with feedback its state is overwritten every day and the figure measures a one-day prediction. `materials/fig_fidelity.m` computes the same statistics at the hourly print times |
 
 ### 6.5 Archived Runs Side by Side
 
@@ -807,14 +807,14 @@ registry to edit: the folder name *is* the location name.
 series from Open-Meteo and writes them into the right folder with the right layout:
 
 ```matlab
-utils.download_openmeteo(-25.2637, -57.5759, 'asuncion_campo1', '2022-01-01', '2024-12-31')
+utils.download_openmeteo(<lat>, <lon>, 'my_site', '2022-01-01', '2024-12-31')
 ```
 
-That writes `data/clima/asuncion_campo1/historico_horario_20220101_20241231.csv`, which is all a
+That writes `data/clima/my_site/historico_horario_20220101_20241231.csv`, which is all a
 run with `forcing_mode="climate"` needs. Then:
 
 ```matlab
-[Cs, Ch, Cf] = cfg.config("asuncion_campo1", "lechuga", "01-04-2023", "pulse");
+[Cs, Ch, Cf] = cfg.config("my_site", "lechuga", "01-04-2023", "pulse");
 ```
 
 The same function can also write historical forecasts and raw ensemble files; see its `help` for
@@ -884,17 +884,17 @@ are in [`docs/forecast_rh_controller.md`](docs/forecast_rh_controller.md), Secti
 
 The controller may return a scalar daily dose or a `24x1` hourly vector.
 
-It reads the day's hourly series from `ctx.y_h` and `ctx.horario` (Section 4.5); pass `ctx` to it in its `case`. To try a law without editing the dispatcher, set `Cs.controlador.tipo = "funcion"` and `Cs.controlador.funcion` to a function name or handle called with the arguments of the slot, `(y, R_RAW_mm, R_fc_mm, day_idx, ctx, Cs, Cf)`; it returns a daily dose [mm], shaped like that of `pulse`, or a `24x1` hourly vector, finite and non-negative; anything else stops the run. `test_sim/t8_hourly_signals.m` plugs its test controller in this way.
+It reads the day's hourly series from `ctx.y_h` and `ctx.horario` (Section 4.5); pass `ctx` to it in its `case`. To try a law without editing the dispatcher, set `Cs.controlador.tipo = "funcion"` and `Cs.controlador.funcion` to a function name or handle called with the arguments of the controller, `(y, R_RAW_mm, R_fc_mm, day_idx, ctx, Cs, Cf)`; it returns a daily dose [mm], shaped like that of `pulse`, or a `24x1` hourly vector, finite and non-negative; anything else stops the run. `test_sim/t8_hourly_signals.m` plugs its test controller in this way.
 
 A controller that regulates water content or pressure head needs nothing else from the platform: declare `Cs.controlador.variable` and `sensor_id` (Section 4.5) and read the value from the second argument of its `case`. Pass `ctx` to it in that `case` if it needs to check which variable it received (`ctx.variable`).
 
 A controller that consumes the weather forecast is also registered in `control.usa_prevision`. That single list decides whether the archive is loaded, whether `sim.prepare_daily_forcing` assembles the window `day.ctx`, and whether `sim.init_results` preallocates `results.plan`. The dispatcher passes `day.ctx` and `Cf` to it, and a controller that returns a plan has it archived by `sim.run_controller`.
 
-### 8.4 A New Reconstruction Plug-in
+### 8.4 A New Reconstruction Map
 
-The slot that reconstructs the controlled variable from the sensing chain lives in `+fao/`, not in `+hydrus/`: it is not an interface to the HYDRUS solver but a model in its own right.
+The function that reconstructs the controlled variable from the sensing chain lives in `+fao/`, not in `+hydrus/`: it is not an interface to the HYDRUS solver but a model in its own right.
 
-1. Write the function in `+fao/`, following the signature of `estimate_reserve_from_sensors.m`. Its `case` receives `lect` (Section 3.3): the end-of-day reading, the day's 24 readings of the same probe and the rooting depth of the close and of each hour. Readings of other probes, the model prediction or the previous estimate do not reach the slot yet; an observer that needs them needs that wiring first.
+1. Write the function in `+fao/`, following the signature of `estimate_reserve_from_sensors.m`. Its `case` receives `lect` (Section 3.3): the end-of-day reading, the day's 24 readings of the same probe and the rooting depth of the close and of each hour. Readings of other probes, the model prediction or the previous estimate do not reach the observer yet; an observer that needs them needs that wiring first.
 2. Add its `case` to the `local_reconstruir` dispatcher in `+sim/run_reserve_model.m`.
 3. Select it with `Cs.estimator.model`.
 

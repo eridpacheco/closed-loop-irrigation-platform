@@ -17,7 +17,7 @@ function Cf = config_fao(Cf, Ch)
 %   evaporative layer (FAO-56, p. 144); fc_method, h_fc_cm and q_fc_cm_d, the
 %   field capacity criterion, either van Genuchten evaluated at h_fc_cm or the
 %   flux-based definition of Twarakavi et al. (2009) at a drainage flux
-%   q_fc_cm_d, solved exactly (Eq. 5) or by the article's regression (Eq. 7);
+%   q_fc_cm_d, solved exactly (Eq. 5) or by the regression of Twarakavi et al. (Eq. 7);
 %   p_mode, whether the depletion fraction p is held constant over the day or
 %   recomputed each hour; delta_Zr_mode, the reference water content used for
 %   the reserve gained by root growth; fw_irrig, the fraction of soil wetted by
@@ -61,7 +61,7 @@ Cf.Ze_m = 0.10;  % [m] Espesor de la capa evaporante superficial (Ze)
 %   "twarakavi"     -> Twarakavi et al. (2009), Ec. 5: theta donde la
 %                      conductividad VGM iguala q_fc (gradiente unitario);
 %                      solo suelos uniformes
-%   "twarakavi_eq7" -> la regresion empirica del mismo articulo (Ec. 7), para
+%   "twarakavi_eq7" -> la regresion empirica de Twarakavi et al. (2009, Ec. 7), para
 %                      q_fc = 0.01 cm/dia; sin raiz ni l, pensada para VGM
 %                      estimados desde la textura (error < 0.04 segun autores)
 % Por defecto, Ec. 5: sin parametro libre, sale de los mismos VGM y Ksat que

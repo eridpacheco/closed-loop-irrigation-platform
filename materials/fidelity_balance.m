@@ -1,6 +1,5 @@
 %% fidelity_balance.m -- Seasonal terms of the root-zone balance in each account, reference run (read-only)
-% Part (b) of the fidelity table of the paper. Reads results_complete.mat of the reference run of
-% the reference run that section5_sources returns and writes fidelity_balance.txt to
+% Reads results_complete.mat of the reference run that section5_sources returns and writes fidelity_balance.txt to
 % results/materials_<id>/ (B.out):
 %   - transpiration and soil evaporation: plant model, sums of results.FAO56.T_actual_h and
 %     E_actual_h; reference plant, sums of results.hydrus.ET.T_act_h and E_act_h, checked against

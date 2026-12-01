@@ -63,7 +63,7 @@ if estado.distintos > 0
     fprintf('  mayor diferencia            : %.6e  (%s)\n', estado.peor, estado.campo_peor);
     fprintf('  >>> HAY REGRESION\n');
 else
-    fprintf('  >>> IDENTICAS: el refactor no cambio ningun resultado\n');
+    fprintf('  >>> IDENTICAS: ningun campo numerico difiere\n');
 end
 fprintf('=============================================\n');
 

@@ -138,13 +138,13 @@ Cs.controlador.sensor_id = "";
 
 %% Configuracion de sistema de riego
 % Elecciones del escenario, sin fuente publicada (user_guide.md, Sec. 4.5):
-%   caudal_gotero_lts  caudal nominal de las cintas de goteo usadas en las fincas
-%                      del grupo de investigacion
+%   caudal_gotero_lts  caudal nominal de una cinta de goteo usada en campo
+%                      (dato de los autores)
 %   area_planta_m2     area que sirve cada gotero, con un gotero por planta:
-%                      goteros cada 0.5 m en la linea (las cintas de esas fincas)
+%                      goteros cada 0.5 m en la linea (la misma cinta)
 %                      y 1.0 m entre lineas, supuesto. Al solver solo le llega
 %                      el cociente caudal/area (4 mm/h), en toda la superficie
-%   hora_inicio        eleccion operativa: las fincas riegan con programadores a
+%   hora_inicio        eleccion operativa: en campo se riega con programador a
 %                      una hora fija. Hora del forzamiento, UTC
 Cs.riego.caudal_gotero_lts = 2.0;    % Caudal del gotero [L/h]
 Cs.riego.area_planta_m2 = 0.5;       % Area por planta (marco de plantacion) [m2]

@@ -12,7 +12,7 @@ scripts = {'verification_s5.m', 'fig_fidelity.m', 'fidelity_balance.m', ...
            'dump_config.m', 'season_dump.m', 'check_mesh.m', 'check_final.m', 'hydrus_version.m', ...
            'atmosph_forcing.m', 'spinup_evidence.m', 'above_fc.m'};
 if ~humo
-    scripts = [scripts, {'check_arms.m', 'fig_compare.m'}];
+    scripts = [scripts, {'check_arms.m', 'check_new_process.m', 'fig_compare.m'}];
 end
 for i_all = 1:numel(scripts)
     fprintf('\n######## %s\n', scripts{i_all});

@@ -13,20 +13,20 @@ function [theta_fc, h_fc] = calc_field_capacity_twarakavi(theta_r, theta_s, alph
 %
 % Two forms of that definition:
 %
-%   "eq5" (default)  the definition itself, Eq. 5 of the article,
+%   "eq5" (default)  the definition itself, Eq. 5 of Twarakavi et al. (2009),
 %                       q_fc = Ks Se^l [1 - (1 - Se^(1/m))^m]^2,  m = 1 - 1/n,
 %                    solved for Se by bisection on (0, 1). It uses the same
 %                    conductivity function as HYDRUS, alpha excepted (alpha
-%                    enters only through h_fc). The article restricts it to
+%                    enters only through h_fc). Twarakavi et al. restrict it to
 %                    uniform soils; for layered profiles or preferential flow
 %                    it points to a numerical drainage simulation instead.
-%   "eq7"            the article's empirical regression for q_fc = 0.01 cm/day,
+%   "eq7"            the empirical regression of Twarakavi et al. for q_fc = 0.01 cm/day,
 %                       Se = n^(-0.60 (2 + log10(Ks))),  Ks in cm/day,
 %                    which needs no root finding and no l. The authors built it
 %                    to estimate field capacity straight from van Genuchten
 %                    parameters, e.g. those predicted from texture by a
 %                    pedotransfer function, and report an error below 0.04 in
-%                    theta_fc. It is the article's Eq. 6 with q_fc = 0.01, so it
+%                    theta_fc. It is Eq. 6 of Twarakavi et al. with q_fc = 0.01, so it
 %                    refuses any other q_fc.
 %
 % Inputs:
@@ -36,7 +36,7 @@ function [theta_fc, h_fc] = calc_field_capacity_twarakavi(theta_r, theta_s, alph
 %   n        van Genuchten n [-]
 %   Ks       saturated hydraulic conductivity [cm/day]
 %   l        Mualem pore-connectivity parameter [-] (not used by "eq7")
-%   q_fc     negligible drainage flux [cm/day]; the article recommends
+%   q_fc     negligible drainage flux [cm/day]; Twarakavi et al. recommend
 %            0.01 cm/day
 %   form     "eq5" or "eq7"; default "eq5"
 %
@@ -57,7 +57,7 @@ m = 1 - 1/n;
 
 switch string(form)
     case "eq5"
-        % Conductividad VGM relativa a Ks en funcion de Se (Ec. 5 del articulo)
+        % Conductividad VGM relativa a Ks en funcion de Se (Ec. 5 de Twarakavi et al.)
         K = @(Se) Ks .* Se.^l .* (1 - (1 - Se.^(1/m)).^m).^2;
         lo = 0;  hi = 1;
         % K(0) = 0 < q_fc < K(1) = Ks: la raiz existe en (0, 1)

@@ -31,7 +31,7 @@ function [Cs, Cf] = config_crop(Cs, Cf, name, planting_month)
 %   ('algodón'), and sugar cane does not ('cana_azucar').
 %
 % SOURCES (FAO-56, Allen et al. 1998; page numbers are those of the Spanish
-% edition, FAO Riego y Drenaje 56, which is the copy held in refs/):
+% edition, FAO Riego y Drenaje 56):
 %   Kc     - Table 12 (pp. 110-113)
 %   Kcb    - Table 17 (pp. 137-140)
 %   Stages - Table 11 (pp. 104-108)

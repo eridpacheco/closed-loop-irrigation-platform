@@ -26,8 +26,7 @@ function Cs = config_sensores(Cs)
 %   Sensors 1 to 10 form a diagnostic rake from 5 to 31 cm. Sensor 11,
 %   "S_{est}", is the one the soft sensor reads when feedback_mode is
 %   "sensor_estimator": 15 cm deep, window [11.5, 18.5] cm, below the 10 cm
-%   evaporative layer. The 7 cm window is the probe the research group uses in
-%   the field, which measures a cylinder 7 cm in diameter, installed
+%   evaporative layer. The 7 cm window is that of a field probe which measures a cylinder 7 cm in diameter, installed
 %   horizontally, so 3.5 cm above and below its axis (stated by the authors).
 %   The depth is the middle of the root zone at full development (Zr_max
 %   0.30 m), the single-sensor rule of Peters et al. (2013, Washington State
@@ -91,7 +90,7 @@ Cs.sensors(10).Depth_cm = 31.0;
 Cs.sensors(10).Range_cm = 7.0;
 
 % --- SENSOR DEDICADO DEL ESTIMADOR (feedback_mode="sensor_estimator") ---
-% La ventana de 7 cm es la de la sonda que usa el grupo en campo: mide un
+% La ventana de 7 cm es la de una sonda de campo que mide un
 % cilindro de 7 cm de diametro, instalada en horizontal (3.5 cm por encima y por
 % debajo de su eje; dato de los autores).
 % Profundidad 15 cm, ventana [11.5, 18.5] cm, por debajo de la capa evaporante

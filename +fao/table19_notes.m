@@ -9,8 +9,8 @@ function T = table19_notes()
 %   Every quantity comes as a minimum and a maximum, since the table gives
 %   ranges, with the midpoints computed here.
 %
-%   The texture names are kept in Spanish, as in the edition of FAO-56 held in
-%   refs/, and are matched as strings by fao.texture_class_from_table19.
+%   The texture names are kept in Spanish, as in the Spanish edition of FAO-56
+%   (FAO Riego y Drenaje 56), and are matched as strings by fao.texture_class_from_table19.
 %
 %   See also fao.evap_layer_params, fao.texture_class_from_table19.
 names = [ ...

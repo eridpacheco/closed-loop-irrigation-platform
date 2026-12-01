@@ -97,11 +97,11 @@ Mapping variants compared by `analyze_sensor_depth.m`:
 | id | form | comment |
 |----|-------|-----------|
 | M0 | `theta_bar = theta_s` | reference: no calibration. **Always include it**: if the mapping does not beat it, calibration buys nothing |
-| M1 | `a*theta_s + b` | plug-in `affine`, one of the two maps provided |
-| M2 | `a*theta_s + b + c*Zr` | the offset depends on Zr; not a plug-in |
-| M3 | `(a + c*Zr)*theta_s + (b + d*Zr)` | interaction; 4 parameters, watch for overfitting; not a plug-in |
+| M1 | `a*theta_s + b` | map `affine`, one of the two maps provided |
+| M2 | `a*theta_s + b + c*Zr` | the offset depends on Zr; not provided in the code |
+| M3 | `(a + c*Zr)*theta_s + (b + d*Zr)` | interaction; 4 parameters, watch for overfitting; not provided in the code |
 | M4 | M1 by thirds of Zr | discontinuous: may cause jumps in `R_est` at the irrigation threshold |
-| M5 | `(a + c*Zr)*theta_s + b` | only the slope depends on Zr; plug-in `affine_zr_slope`, the other map provided. The paper calls it M2, which is not the M2 of this table |
+| M5 | `(a + c*Zr)*theta_s + b` | only the slope depends on Zr; map `affine_zr_slope`, the other map provided. The paper calls it M2, which is not the M2 of this table |
 
 **The central lesson: no variant should be presumed to win everywhere.** With many wetting
 and drying cycles there may be signal enough to identify the dependence on `Zr`; with few,
@@ -126,7 +126,7 @@ itself (crop, location, date, sowing month, sensor, depth, window).
 
 ## 3. Decision criteria
 
-**Reconstruction error is not a control result.** A plug-in can reconstruct worse and
+**Reconstruction error is not a control result.** A map can reconstruct worse and
 irrigate better, or the other way round: the reconstructed reserve enters the controller
 through a threshold, and what counts is which side of the threshold it falls on each day,
 not the mean error. To close a design decision one must also measure applied water,
@@ -213,7 +213,7 @@ point for sweeping many sites from a master script:
 ```matlab
 sweep_case = struct('cultivo', "lechuga", 'siembras', ["01-04-2022","01-04-2023","01-04-2024"], ...
                     'etiquetas', ["calibracion","validacion","test"], ...
-                    'salida', fullfile(root,'results','sweep_finca07.mat'));
+                    'salida', fullfile(root,'results','sweep_example.mat'));
 run('sweep_sensor_depth.m')
 ```
 

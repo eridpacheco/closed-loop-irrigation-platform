@@ -1,4 +1,4 @@
-# Hydrus Irrigation Simulator
+# Closed-Loop Irrigation Platform
 
 A research irrigation simulator that couples MATLAB, FAO-56 and HYDRUS-1D in a daily loop. HYDRUS-1D acts as the **reference plant**, solving water flow through the soil profile; an hourly FAO-56 water balance acts as the **plant model**, a reduced-order description of the same profile that supplies the water reserve, the variable the controller acts upon in the reference configuration.
 
@@ -95,7 +95,7 @@ Name-value options:
 | `"hydrus_state"` | Corrects `W_Res_prev` and `W_Res_SL_prev` with reserves integrated from the HYDRUS profile, that is, from the full state of the reference plant. |
 | `"sensor_estimator"` | Corrects `W_Res_prev` with the reserve reconstructed from ONE point virtual sensor (`+fao/estimate_reserve_from_sensors.m`). This is the realistic feedback path: the controller never sees the whole profile, only a reading. |
 
-The plant model itself is a plug-in too: `Cs.plant_model` (option `"plant_model"` of `cfg.config`) selects it, `"fao56"` (the hourly FAO-56 balance, `+fao/Water_Reserve_FAO56.m`) by default, and `sim.run_reserve_model` dispatches it. Whichever model predicts, the feedback above is applied after it.
+The plant model is selectable too: `Cs.plant_model` (option `"plant_model"` of `cfg.config`) selects it, `"fao56"` (the hourly FAO-56 balance, `+fao/Water_Reserve_FAO56.m`) by default, and `sim.run_reserve_model` dispatches it. Whichever model predicts, the feedback above is applied after it.
 
 ### Soft-Sensor Reconstruction
 
@@ -111,9 +111,9 @@ The plant model itself is a plug-in too: `Cs.plant_model` (option `"plant_model"
 | Dedicated sensor `S_{est}` (15 cm, 7 cm window) | `+cfg/config_sensores.m` |
 | Coefficient library (one set per regime) | `+cfg/sensor_estimator_coeffs.m` (auto-generated) |
 | Selection of the set for the current case | `+cfg/pick_estimator_coeffs.m` |
-| `affine` plug-in (constant coefficient mapping) | `+fao/estimate_reserve_from_sensors.m` |
-| `affine_zr_slope` plug-in (M5, the map the paper calls M2: the slope depends on `Zr`) | `+fao/estimate_reserve_from_sensors_zr.m`, with `d = 0` |
-| Plug-in selection | `Cs.estimator.model` (dispatched in `+sim/run_reserve_model.m`) |
+| `affine` map (constant coefficients) | `+fao/estimate_reserve_from_sensors.m` |
+| `affine_zr_slope` map (M5, the map the paper calls M2: the slope depends on `Zr`) | `+fao/estimate_reserve_from_sensors_zr.m`, with `d = 0` |
+| Map selection | `Cs.estimator.model` (dispatched in `+sim/run_reserve_model.m`) |
 | End-of-day reading | `state.theta_sensor_eod`, filled in `+sim/run_sensing.m` |
 | The day's 24 readings of the same probe | `state.theta_sensor_h`, same place; passed to the observer with the end-of-day reading and the hourly rooting depth (`lect`), and not read by the two maps shipped |
 | Consuming branch | `+sim/run_reserve_model.m` |
@@ -126,12 +126,12 @@ The coefficients are fitted offline by unweighted least squares on **a season ot
 
 ```matlab
 run('sweep_sensor_depth.m')           % instruments N depths in a single run
-run('analyze_sensor_depth.m')         % picks depth and plug-in (offline, no simulation)
+run('analyze_sensor_depth.m')         % picks depth and map (offline, no simulation)
 run('calibrate_sensor_estimator.m')   % fits both sets and stores them
 run('evaluate_sensor_estimator.m')    % applies them to another season and archives the report
 ```
 
-**Two plug-ins in the same slot.** `affine` uses constant coefficients; `affine_zr_slope` (M5)
+**Two maps for the same observer.** `affine` uses constant coefficients; `affine_zr_slope` (M5)
 lets the slope depend on rooting depth, `theta_bar = (a + c*Zr)*theta_s + b`. The sensor sits at a
 fixed depth while the root zone grows, so a constant mapping averages two geometrically different
 situations; over a season `Zr` grows almost linearly with time, so the term in `Zr` also absorbs
@@ -140,7 +140,7 @@ season against the uncalibrated reading. `affine` is the default and `affine_zr_
 selected explicitly.
 
 **Three seasons with separate roles.** `sweep_sensor_depth.m` accepts a calibration season (which
-fits), a validation season (which decides depth and plug-in) and a test season (looked at only
+fits), a validation season (which decides depth and map) and a test season (looked at only
 for the final report). Choosing and reporting on the same season biases the result optimistically;
 `analyze_sensor_depth.m` keeps that separation and always contrasts against not calibrating.
 
@@ -227,7 +227,7 @@ The distinction is not cosmetic, and **how much the bottom flux tells you depend
 | `main.m` | Main script; keeps the daily loop visible. |
 | `calibrate_sensor_estimator.m` | Fits the coefficients of one season and merges them into the library. |
 | `evaluate_sensor_estimator.m` | Applies the stored coefficients to another season. |
-| `sweep_sensor_depth.m` / `analyze_sensor_depth.m` | Choose sensor depth and reconstruction plug-in. |
+| `sweep_sensor_depth.m` / `analyze_sensor_depth.m` | Choose sensor depth and reconstruction map. |
 | `measure_control_effect.m` | Compares the feedback sources, or any set of arms defined in `configs`, in control metrics. |
 | `materials/` | `run_section5.m` and `run_arm.m` make the simulations of Sections 5 and 6 of the paper; `run_all.m` regenerates their figures and checked numbers from the archived runs ([`materials/README.md`](materials/README.md)). |
 | `+cfg/` | Configuration by domain: soil, HYDRUS, FAO, controller, sensors, plots and custom forcing. |
@@ -271,4 +271,4 @@ After changes that should not alter the simulation, compare against a baseline:
 - New crop: add a `case` in `+cfg/config_crop.m`.
 - New location: add a folder under `data/clima/<location>/` with an hourly CSV compatible with `+clima/load_timeseries.m`.
 - New controller: create `+control/controller_<name>.m`, add the `case` in `+control/compute_daily_irrigation_mm.m` and the parameter block in `+cfg/config_controlador.m`. It reads the day's hourly series from `ctx.y_h` and `ctx.horario`. A law can also be tried without editing the dispatcher, through `Cs.controlador.tipo = "funcion"` and a handle in `Cs.controlador.funcion`.
-- New sensor-based reconstruction plug-in: write the function in `+fao/` and add its `case` to the `local_reconstruir` dispatcher in `+sim/run_reserve_model.m`, which hands it `lect`: the end-of-day reading, the day's 24 readings of the same probe and the rooting depth of the close and of each hour. Other probes, the model prediction and the previous estimate (what a Kalman-type observer would need) do not reach the slot yet. A map can also be tried without editing the dispatcher, through `Cs.estimator.model = "funcion"` and a handle in `Cs.estimator.funcion`. The rest of the wiring --- dedicated sensor, `Cs.estimator`, `state.theta_sensor_eod`, the hourly series and the archiving --- is reused unchanged.
+- New sensor-based reconstruction map: write the function in `+fao/` and add its `case` to the `local_reconstruir` dispatcher in `+sim/run_reserve_model.m`, which hands it `lect`: the end-of-day reading, the day's 24 readings of the same probe and the rooting depth of the close and of each hour. Other probes, the model prediction and the previous estimate (what a Kalman-type observer would need) do not reach the map yet. A map can also be tried without editing the dispatcher, through `Cs.estimator.model = "funcion"` and a handle in `Cs.estimator.funcion`. The rest of the wiring --- dedicated sensor, `Cs.estimator`, `state.theta_sensor_eod`, the hourly series and the archiving --- is reused unchanged.

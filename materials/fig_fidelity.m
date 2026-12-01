@@ -1,4 +1,4 @@
-%% fig_fidelity.m -- Figure and statistics of the fidelity of the prediction model (paper Sec. 6.2)
+%% fig_fidelity.m -- Figure and statistics of the prediction model against the reference plant
 % Read-only on the archived reference run that section5_sources returns
 % (pulse, open_loop, refill 1.0, 75 days).
 %
@@ -88,7 +88,7 @@ sd.n_neg = sum(ed < 0);  sd.min_e = min(ed);
 
 %% Statistics file
 fid = fopen(fullfile(out_dir, 'fidelity_stats.txt'), 'w');
-fprintf(fid, 'PLANT-MODEL FIDELITY, reference run %s (%s, commit %s)\n', run_id, B.id, B.short);
+fprintf(fid, 'PREDICTION MODEL AGAINST THE REFERENCE PLANT, reference run %s (%s, commit %s)\n', run_id, B.id, B.short);
 fprintf(fid, 'controller %s, feedback_mode %s, %d days; generated %s by fig_fidelity.m\n\n', ...
     string(Cs.controlador.tipo), string(Cs.feedback_mode), n_days, char(datetime('now')));
 fprintf(fid, 'HOURLY (HYDRUS print times; residual = R_pred - R_HYDRUS)\n');

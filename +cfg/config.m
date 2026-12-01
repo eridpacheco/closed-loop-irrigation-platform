@@ -171,7 +171,7 @@ Cs.feedback_mode = local_validate_feedback_mode(Cs.feedback_mode);
 Cs.plant_model   = local_validate_plant_model(Cs.plant_model);
 
 %% Crop case identity (NO MODIFICAR: gestionado externamente)
-Cs.crop.location       = lugar;           % Ubicacion del cultivo (ej. "sevilla", "huelva", "la colmena")
+Cs.crop.location       = lugar;           % Ubicacion del cultivo: carpeta de data/clima/
 Cs.crop.name           = v_cultivo;       % Nombre del cultivo (ej. "lechuga", "pimiento", "acelga")
 Cs.crop.planting_date  = fecha_siembra;   % Fecha de siembra "dd-MM-yyyy"; dentro del CSV de clima del sitio (ver la ayuda)
 Cs.crop.planting_month = month(datetime(fecha_siembra, 'InputFormat', 'dd-MM-yyyy'));  % Mes extraido automaticamente

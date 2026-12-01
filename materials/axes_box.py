@@ -6,9 +6,8 @@ each panel is its axis box.
 
 The article prints virtual_sensors_evolution above the lower panel of
 theta_h_evolution_hourly at the same width, so their time axes line up only when
-the two files have the same page width and the same x0-x1 of the axis box
-(481 bp and 33.75-478.5 bp for A0 on 25-11-2026). Run it on both files every
-time they are redrawn, before copying them to the article.
+the two files have the same page width and the same x0-x1 of the axis box.
+Run it on both files every time they are drawn, before using them.
 
 Needs PyMuPDF (import fitz).
 Usage: python materials/axes_box.py file.pdf [file.pdf ...]
